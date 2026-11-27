@@ -1,0 +1,91 @@
+发布流程 / Release checklist
+================================================================================
+以后每次更新都按这个来。仓库里只放「发布包 + 少量仓库文档」，
+源码、备份、日志一律留在本地，不进 git。
+
+仓库内容白名单（由 .git/info/exclude 控制）
+  · 根目录的发布包：*.rar / *.zip / *.7z
+  · 仓库文档：README.md、LICENSE.txt、发布流程.txt、.github/*
+
+--------------------------------------------------------------------------------
+一、改版本号
+  1) modinfo.json（根目录）                          "Version": "X.Y.Z"
+  2) [Component] AI / Portrait / UI 各自的 modinfo.json 同步
+  3) CHANGELOG.txt 顶部新增一段，格式照 1.0.1：
+       1.0.X  日期
+         中文：…（一句话一条，说清改了什么）
+         English: …
+  4) README.md 顶部的版本表、下载按钮里的版本号，同步改
+
+--------------------------------------------------------------------------------
+二、打包
+  1) 目录结构：DeepSeekAI X.Y.Z\
+                  [Component] AI
+                  [Component] Portrait
+                  [Component] UI
+                  AI参数清单.txt / BUILD.txt / CHANGELOG.txt / CONTRIBUTING.txt
+                  LICENSE.txt / README.md / modinfo.json / 开发日志.txt / 文件索引.txt
+                  每个文件配一份 <文件名>.txt 中英双语注释
+  2) 压缩包命名：DeepSeekAI X.Y.Z.rar，放在仓库根目录
+  3) 打包前检查：不要带 .git、_backup_nonstd、_ui_png_backup、*.visible_bak、临时文件
+  4) 路径含空格，命令行里记得加引号
+
+--------------------------------------------------------------------------------
+三、提交
+  git add -- "DeepSeekAI X.Y.Z.rar"          （以及改过的 README.md 等文档）
+  git commit -F 提交说明.txt
+  git push
+
+  提交说明模板（与 Release 正文保持一致，标题一行 + 分节）：
+    X.Y.Z：一句话（不超过 50 字）
+
+    新增
+    - …
+    修复
+    - …
+    已知限制
+    - 手指 / 语音 / 表情 / 袖子（若本版解决其中一项，注明「已解决」）
+    - 素材版权：MMD 模型原作者 Mzkagami（水原猫），仅限个人娱乐、禁止商用
+
+--------------------------------------------------------------------------------
+四、打 tag
+  git tag -a vX.Y.Z -m "DeepSeekAI X.Y.Z"
+  git push origin vX.Y.Z
+  （tag 名与压缩包名版本一致：DeepSeekAI 1.0.2.rar → v1.0.2）
+
+--------------------------------------------------------------------------------
+五、建 Release（网页最快）
+  1) Releases → Draft a new release → 选择 tag vX.Y.Z
+  2) 标题：DeepSeekAI X.Y.Z — 一句话亮点
+  3) 正文：复制 .github/RELEASE_TEMPLATE.md，按本版实际填写
+  4) 附件：上传 DeepSeekAI X.Y.Z.rar（拖进 Assets 框）
+  5) 发布，然后回 About 把 description 里的版本号改成 X.Y.Z
+  6) 检查：Release 页正文渲染正常、附件大小对得上、下载链接可点
+
+--------------------------------------------------------------------------------
+六、About 栏规范（右侧齿轮 Edit repository details）
+  Description（≤140 字符，中文 + 英文，带版本号）：
+    纪元1800 自定义 AI 人物：3D 立绘 + 162 项可调 AI 参数｜Anno 1800 custom AI character mod — 中英简介见 Releases
+  Website：
+    https://github.com/LvJieYuan/Anno1800-AI-mod/releases
+  Topics：
+    anno-1800, anno1800, custom-ai, game-mod, mod, portrait
+  每次更新只改 Description 里的版本号（如果写了）；Website / Topics 不动。
+
+--------------------------------------------------------------------------------
+七、版本号约定
+  · 只改参数、修 bug                → 第三位 +1（1.0.1 → 1.0.2）
+  · 加新功能（新动作、新语音、新 AI 能力） → 第二位 +1（1.0.2 → 1.1.0）
+  · 不兼容改动（目录结构大改、需要重新开档） → 第一位 +1（1.1.0 → 2.0.0）
+
+--------------------------------------------------------------------------------
+八、自检清单（发布前逐条打勾）
+  [ ] modinfo.json 版本号（根 + 三个组件）一致
+  [ ] CHANGELOG.txt 有本版条目
+  [ ] README.md 版本表 / 下载按钮已更新
+  [ ] 压缩包内无 .git / 备份 / 临时文件
+  [ ] 压缩包能从 Release 页下载且大小一致
+  [ ] commit 标题是「X.Y.Z：一句话」，正文分节齐全
+  [ ] tag 已推送（git ls-remote --tags origin 能看到）
+  [ ] Release 正文含：新增 / 修复 / 已知限制 / 素材版权 / 贡献 / 安装
+  [ ] About description 的版本号已更新
